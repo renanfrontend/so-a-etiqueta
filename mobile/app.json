@@ -6,7 +6,7 @@
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "package": "br.com.renanaugusto.soaetiqueta",
-      "versionCode": 2
+      "versionCode": 3
     },
     "icon": "./assets/icon.png",
     "ios": {
@@ -24,6 +24,6 @@
       "resizeMode": "contain"
     },
     "userInterfaceStyle": "dark",
-    "version": "1.0.1"
+    "version": "1.0.2"
   }
 }
