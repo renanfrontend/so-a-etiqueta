@@ -1,0 +1,93 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071527"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Só a Etiqueta — Separador ML | RA Labs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#071527;color:#eaf6ff}
+header{padding:28px 20px 8px;max-width:980px;margin:auto}h1{margin:0;font-size:clamp(26px,5vw,42px)}h1 span{color:#22d3ee}
+p{color:#b9d4e8;line-height:1.5}main{max-width:980px;margin:auto;padding:16px 20px 40px}
+.drop{border:2px dashed #22d3ee;border-radius:18px;padding:36px 18px;text-align:center;background:#0b2138;cursor:pointer}
+.drop.over{background:#12365a}.card{background:#0b2138;border:1px solid #1d4a6e;border-radius:16px;padding:18px;margin-top:16px}
+button{background:#22d3ee;color:#04202e;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:16px;cursor:pointer;margin:6px 6px 0 0}
+button.sec{background:#12365a;color:#eaf6ff}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;margin:10px 0 4px;color:#b9d4e8}input[type=range]{width:100%}select{padding:10px;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:720px){.grid{grid-template-columns:1fr}}
+canvas{max-width:100%;background:#fff;border-radius:10px}.ok{color:#5eead4}.err{color:#fda4af}small{color:#8fb3cc}
+@media(max-width:720px){header{padding:20px 16px 4px}main{padding:12px 14px 96px}.drop{padding:44px 14px;font-size:18px}
+button{width:100%;padding:18px;font-size:18px;margin:8px 0 0}select{width:100%;padding:14px}
+.actions{position:sticky;bottom:0;background:#071527;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}}
+#install{display:none}
+</style></head><body>
+<header><h1>Separador de Etiquetas <span>Mercado Livre</span></h1>
+<p>Arraste o PDF de envio (etiqueta + DANFE + produto) ou toque para escolher no celular. O sistema recorta <b>só a etiqueta de envio</b>, ignora o resto e gera um PDF pronto para imprimir — uma etiqueta por página. Tudo no seu aparelho: nenhum arquivo sai do celular/computador.</p>
+<button id="install">📲 Instalar app no celular</button></header>
+<main>
+<div class="drop" id="drop"><strong>📄 Arraste os PDFs aqui</strong><br>ou clique para escolher (pode ser vários de uma vez)<input type="file" id="file" accept="application/pdf" multiple hidden></div>
+<div class="card" id="panel" hidden>
+ <div class="grid"><div>
+  <h3>Prévia do recorte</h3><canvas id="prev" width="360" height="560"></canvas><p id="info"></p>
+ </div><div>
+  <h3>Ajuste fino (se precisar)</h3>
+  <label>Posição horizontal <span id="vx"></span></label><input type="range" id="rx" min="0" max="20" step="0.1" value="3.2">
+  <label>Largura do recorte <span id="vw"></span></label><input type="range" id="rw" min="20" max="45" step="0.1" value="31.4">
+  <label>Topo <span id="vy"></span></label><input type="range" id="ry" min="0" max="15" step="0.1" value="3.2">
+  <label>Altura do recorte <span id="vh"></span></label><input type="range" id="rh" min="50" max="98" step="0.1" value="74.5">
+  <label>Tamanho da página de saída</label>
+  <select id="size"><option value="thermal">Etiqueta térmica 10 × 15 cm</option><option value="a4">Folha A4 (etiqueta centralizada)</option><option value="crop">Só o recorte (tamanho original)</option></select>
+  <label><input type="checkbox" id="allpages" checked> Processar todas as páginas em paisagem (lote com várias etiquetas no mesmo PDF)</label>
+  <div class="actions"><button id="gen">⬇️ Gerar só a etiqueta (PDF)</button><button class="sec" id="share">📤 Compartilhar / imprimir no celular</button><button class="sec" id="print">🖨️ Imprimir</button></div>
+  <p id="status"></p>
+ </div></div>
+</div>
+<p><small>RA Labs — atendimento online para todo o Brasil. Dica: na impressora térmica, escolha papel 10×15 cm e escala 100%.</small></p>
+</main>
+<script src="pdf-lib.min.js"></script><script>
+const {PDFDocument}=PDFLib;
+const $=id=>document.getElementById(id); let files=[];
+const drop=$('drop'),input=$('file');
+drop.onclick=()=>input.click();
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>load([...ev.dataTransfer.files]));
+input.onchange=()=>load([...input.files]);
+function vals(){return{x:+$('rx').value/100,w:+$('rw').value/100,y:+$('ry').value/100,h:+$('rh').value/100}}
+function labels(){const v=vals();$('vx').textContent=(v.x*100).toFixed(1)+'%';$('vw').textContent=(v.w*100).toFixed(1)+'%';$('vy').textContent=(v.y*100).toFixed(1)+'%';$('vh').textContent=(v.h*100).toFixed(1)+'%'}
+async function load(fs){files=fs.filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'));
+ if(!files.length){$('status').textContent='Nenhum PDF válido.';return}
+ $('panel').hidden=false;$('info').textContent=files.length+' arquivo(s): '+files.map(f=>f.name).join(', ');await preview()}
+async function preview(){labels();if(files.length)$('info').textContent=files.length+' arquivo(s): '+files.map(f=>f.name).join(', ')}
+['rx','rw','ry','rh'].forEach(id=>$(id).addEventListener('input',preview));
+async function build(){const out=await PDFDocument.create();const c=vals();let count=0;
+ for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());
+  const idx=src.getPageIndices().filter(i=>{const p=src.getPage(i);const{width,height}=p.getSize();
+    return $('allpages').checked?width>height:i===0});
+  for(const i of(idx.length?idx:[0])){const p=src.getPage(i);const{width:W,height:H}=p.getSize();
+   const box={x:W*c.x,y:H*(1-c.y-c.h),width:W*c.w,height:H*c.h};
+   const tmp=await PDFDocument.create();const[cp]=await tmp.copyPages(src,[i]);
+   cp.translateContent(-box.x,-box.y);cp.setCropBox(0,0,box.width,box.height);cp.setMediaBox(0,0,box.width,box.height);tmp.addPage(cp);
+   const [emb]=await out.embedPdf(await tmp.save());
+   const mode=$('size').value;let pw,ph;
+   if(mode==='thermal'){pw=283.46;ph=425.2}else if(mode==='a4'){pw=595.28;ph=841.89}else{pw=box.width;ph=box.height}
+   const page=out.addPage([pw,ph]);const s=Math.min(pw/box.width,ph/box.height);
+   page.drawPage(emb,{x:(pw-box.width*s)/2,y:(ph-box.height*s)/2,width:box.width*s,height:box.height*s});count++}}
+ return{bytes:await out.save(),count}}
+function blobToB64(blob){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(blob)})}
+async function run(print){$('status').textContent='Gerando…';try{const{bytes,count}=await build();
+ const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+ if(print){const w=window.open(url);w&&w.addEventListener('load',()=>w.print())}
+ else if(window.AndroidBridge){const b64=await blobToB64(new Blob([bytes],{type:'application/pdf'}));AndroidBridge.savePdf(b64,'etiquetas-separadas.pdf')}else{const a=document.createElement('a');a.href=url;a.download='etiquetas-separadas.pdf';a.click()}
+ $('status').innerHTML='<span class="ok">✅ '+count+' etiqueta(s) separada(s).</span>';
+ }catch(e){$('status').innerHTML='<span class="err">Erro: '+e.message+'</span>'}}
+$('gen').onclick=()=>run(false);$('print').onclick=()=>run(true);labels();
+$('share').onclick=async()=>{$('status').textContent='Gerando…';try{const{bytes,count}=await build();
+ const file=new File([bytes],'etiquetas-separadas.pdf',{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Só a Etiqueta'});}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();}
+ $('status').innerHTML='<span class="ok">✅ '+count+' etiqueta(s) separada(s).</span>';
+ }catch(e){if(e.name!=='AbortError')$('status').innerHTML='<span class="err">Erro: '+e.message+'</span>'}};
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').style.display='block'});
+$('install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('install').style.display='none'};
+
+</script></body></html>
