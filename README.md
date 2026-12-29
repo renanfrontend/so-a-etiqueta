@@ -22,6 +22,11 @@ paisagem, com ajuste fino por sliders na web.
   separar só a etiqueta, compartilhar/salvar e imprimir — tudo offline.
 - APK via EAS: `cd mobile && eas build -p android --profile preview`
   (perfil preview já configurado para APK em `mobile/eas.json`).
-- Pacote: `br.com.renanaugusto.soaetiqueta`, versão 1.0.0 (versionCode 1).
+- Pacote: `br.com.renanaugusto.soaetiqueta`, versão 1.0.1 (versionCode 2).
 
 RA Labs — atendimento online para todo o Brasil.
+
+---
+
+**Desenvolvido por RA Labs — todos os direitos reservados.**  
+WhatsApp comercial: +55 11 93516-5951 · Site: https://renanaugusto.com.br

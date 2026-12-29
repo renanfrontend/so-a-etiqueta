@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
@@ -122,6 +122,7 @@ export default function App() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <StatusBar style="light" />
+      <Image source={require('./assets/icon.png')} style={styles.raLogo} accessibilityLabel="RA Labs" />
       <Text style={styles.title}>Só a <Text style={styles.accent}>Etiqueta</Text></Text>
       <Text style={styles.sub}>Separador de etiquetas do Mercado Livre — RA Labs. Tudo no celular, nenhum arquivo sai do aparelho.</Text>
       <Pressable style={styles.drop} onPress={escolher} disabled={busy}>
@@ -137,6 +138,9 @@ export default function App() {
         </View>
       )}
       <Text style={styles.footer}>Dica: na térmica, papel 10×15 cm e escala 100%.</Text>
+      <Text style={styles.footerBrand}>Desenvolvido por RA Labs — todos os direitos reservados.</Text>
+      <Text style={styles.footerLink} onPress={() => Linking.openURL('https://wa.me/5511935165951')}>WhatsApp comercial: +55 11 93516-5951</Text>
+      <Text style={styles.footerLink} onPress={() => Linking.openURL('https://renanaugusto.com.br')}>renanaugusto.com.br</Text>
     </ScrollView>
   );
 }
@@ -155,4 +159,7 @@ const styles = StyleSheet.create({
   btnSec: { backgroundColor: '#12365a' },
   btnTextSec: { color: '#eaf6ff', fontSize: 17, fontWeight: '800' },
   footer: { color: '#8fb3cc', marginTop: 28, fontSize: 13 },
+  raLogo: { width: 84, height: 84, borderRadius: 18, marginBottom: 12 },
+  footerBrand: { color: '#eaf6ff', marginTop: 26, fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  footerLink: { color: '#22d3ee', marginTop: 6, fontSize: 14, textAlign: 'center' },
 });

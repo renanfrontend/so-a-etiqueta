@@ -32,7 +32,7 @@ if [ ! -f debug.keystore ]; then
 fi
 mkdir -p $HOME/workspace/your_files/separador-etiquetas-ml
 $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --out $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.0.apk build/aligned.apk
-$BT/apksigner verify --print-certs $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.0.apk | head -3
-$BT/aapt2 dump badging $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.0.apk | head -4
-ls -la $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.0.apk
+  --out $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.1.apk build/aligned.apk
+$BT/apksigner verify --print-certs $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.1.apk | head -3
+$BT/aapt2 dump badging $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.1.apk | head -4
+ls -la $HOME/workspace/your_files/separador-etiquetas-ml/so-a-etiqueta-v1.0.1.apk
